@@ -1,9 +1,36 @@
 # ROFLFAUCET - Master TODO List
 
-*Last updated: 2025-11-09*  
+*Last updated: 2026-11-29*  
 *Auto-managed by AI assistant based on notes from: `aa-new-issues-requests`*
 
 > **2026-10-21:** the project/fundraiser/donation system described below was removed from roflfaucet and now lives on directsponsor.net. See donations-removal.md.
+
+---
+
+## 🔜 DEFERRED — mobile navigation is a separate, hand-kept copy (2026-11-29)
+
+**Do not start this until the whole `~/work` tidy-up is finished** — Andy's call, 2026-11-29.
+
+At ≤700px `site/main.css` hides **both** `.header-center` and `.header-right`
+(`display: none !important`). The phone version therefore shows only the hamburger and
+`.mobile-nav`: 🚰 Faucet, 🎮 Games, ℹ️ About. There is **no login button and no account menu**, so
+phones get no Profile, Levels, Inbox or Logout — the `🏆 Levels` item added 2026-11-29 reaches
+desktop only. `.mobile-nav` is a second, hand-maintained copy of the same links inside
+`includes/nav.html`, so every nav change has to be made twice or the two silently diverge. (The
+comment there saying the auth button "will be added dynamically by JavaScript" is stale — nothing
+injects it; only `.guest-only` / `.member-only` visibility is toggled, in
+`site/scripts/site-utils.js:300-310`.)
+
+**Likely approach** — mostly CSS, as Andy expected: stop hiding `.header-right` at mobile width
+and let the existing member/guest dropdown serve both layouts, and collapse `.header-center`
+behind the `#mobile-menu-toggle` checkbox instead of keeping `.mobile-nav`. That deletes the
+duplicate list, so one edit covers both versions.
+
+**Watch out:** header layout between 320px and 700px; dropdown width and positioning in a narrow
+viewport (the account menu will be the widest thing in the header); the `.guest-only` /
+`.member-only` toggle assumes both containers exist; and the mobile rules under `nav .dropdown*` in
+`main.css` assume the dropdowns live inside a `nav` element. Test signed in and signed out at
+360px and 390px.
 
 ## 🎉 RECENT COMPLETION: Project Image System Migration (2025-11-09)
 
