@@ -72,7 +72,10 @@ Skip typo fixes, minor refactors and WIP. Categories: `Feature`, `Bug Fix`, `Sec
 `Bot`, `API`, `Deployment`.
 
 **Deploy.** `./deploy.sh` — it sets permissions the plain rsync would not. Do not copy files up by
-hand.
+hand. It asks for confirmation before each destructive step, so an agent must pass
+`./deploy.sh --auto` (or `DEPLOY_AUTO=1`) or it hangs on the prompt; humans can take the prompts.
+It takes a local and a remote backup first, then verifies the homepage and balance API after the
+rsync.
 
 ## Bots
 
