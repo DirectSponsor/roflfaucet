@@ -1,156 +1,168 @@
-# ROFLFaucet - AI Agent Guide
+# roflfaucet.com — agent guide
 
-This file documents important system information for AI agents working on ROFLFaucet.
+Shared rules: `../../AGENTS.md` (house) and `../AGENTS.md` (network — shared auth, ads, deploy).
 
-## Project Overview
+## Index
 
-**ROFLFaucet** is a faucet and gaming site where players earn UselessCoins for charity. The site combines browser-based games, Lightning Network payments, and a social chat system.
+| Section | Use it for |
+|---|---|
+| **Brief** | What the site is |
+| **Current** | Live state as of 2026-11-29 |
+| **Data** | Where the code, bots and user data sit |
+| **Content & deploys** | The include system, changelog, deploy |
+| **Bots** | Two Python bots on an Orange Pi |
+| **Rules** | What breaks the site |
+| **Auth** | The JWT/session pattern write APIs must follow |
+| **Gotchas** | Known traps, dated |
+| **Open decisions** | What is still undecided |
+| **Archive** | Superseded history |
 
-- **Live Site**: [roflfaucet.com](https://roflfaucet.com/)
-- **Tech Stack**: PHP/Apache, file-based storage, Lightning Network integration
-- **Data Directory**: `/var/roflfaucet-data/` (user data, separate from site code)
-- **Web Root**: `/home/andy/work/projects/roflfaucet/site/`
+## Brief
 
-## Key Systems
+A faucet and gaming site where players earn UselessCoins for charity. Browser games, Lightning
+payments and a social chat, all in PHP against flat files — no database, no framework.
 
-### Bots (Active Automation)
-- **Location**: `/home/andy/work/projects/roflfaucet/bots/`
-- **Anzar Rainbot**: Distributes hourly rain events, collects coins from messages/tips
-  - Python version deployed ✅
-  - Runs via PM2 on Orange Pi 5
-  - File: `/home/andy/roflbot/anzar_rainbot.py`
-- **ROFLBot**: Philosophical chat bot, responds to user queries
-  - Python version deployed ✅
-  - Runs via PM2 on Orange Pi 5
-  - File: `/home/andy/roflbot/roflbot_http.py`
+## Current (2026-11-29)
 
-**Bot Details**:
-- Both use HTTP polling (no dependencies beyond Python stdlib)
-- Located on Orange Pi 5 (local network)
-- Managed via PM2: `pm2 status` to check
-- Chat API endpoint: `https://roflfaucet.com/api/simple-chat.php`
+| Thing | State |
+|---|---|
+| Live | `https://roflfaucet.com/` — works |
+| Server | `es7-roflfaucet`; host, SSH and web root in `../../servers/AGENTS.md` (not restated here) |
+| Site root (local) | `/home/andy/work/projects/roflfaucet/site/` |
+| User data | `/var/roflfaucet-data/` on the server — not in the repo, never exposed |
+| Stack | PHP + Apache, file-based storage, no DB, no build framework |
+| Bots | Anzar rainbot and ROFLBot, Python, PM2 on Orange Pi 5 |
+| Donations | On-site donation, fundraiser, project and transparency pages **removed** 2026-10-21 — committed `a4c2b9c`, live URLs 404 (checked 2026-11-29) |
 
-### Chat System
-- **API**: RESTful HTTP polling (no WebSocket)
-- **Endpoint**: `/api/simple-chat.php`
-- **Features**: Real-time messaging, tips, rain events, user balance tracking
+## Data
 
-### Content Management
-- **Include System**: Uses special HTML comments for auto-updated content
-  - Format: `<!-- include file.html -->` and `<!-- end include file.html -->`
-  - Updated via `build.sh` script to maintain consistency across pages
-- **Build Script**: `/home/andy/work/projects/roflfaucet/build.sh`
+| Path | What it is |
+|---|---|
+| `site/` | Web root: pages, `api/`, `chat/`, `css/`, `js/`, `images/` |
+| `site/api/simple-chat.php` | Chat API — HTTP polling, the one write endpoint the bots use without a session |
+| `site/changelog.html` | Public changelog (update it after significant work) |
+| `bots/` | Bot sources kept in the repo (the running copies are on the Pi) |
+| `docs/` | Project documentation |
+| `build.sh` | Expands the `<!-- include … -->` blocks across pages |
+| `deploy.sh` | Deploy with the correct permissions |
+| `add-changelog.sh` | Adds a changelog entry |
+| `/var/roflfaucet-data/` | Live user data — server only |
 
-### Changelog Tracking
-- **Location**: `/home/andy/work/projects/roflfaucet/site/changelog.html`
-- **Format**: Embeds dynamic entries in `<!-- EMBED:changelog -->` block
-- **How to add an entry**: `./add-changelog.sh "Category" "Description"` (run from repo root)
+## Content & deploys
 
-## Open work (2026-10-21)
+**Include system.** Pages share content through HTML comments:
 
-- **Donation system removal** (Coinos, dead token) — repo-side removal DONE 2026-10-21 (not yet
-  deployed/committed); see `donations-removal.md`. roflfaucet has NO donation, fundraiser,
-  project, accounts or transparency pages/APIs any more. Server backup before removal:
-  `~/backups/roflfaucet-deploys/pre-donations-removal-2026-10-21.tar.gz`.
-  Instead: the ClickForCharity Coinos wallet donates to projects on directsponsor.net, logged in
-  as user `clickforcharity` with notes containing "clickforcharity"; those payments are public in
-  that account's account html file, so no API/webhook is needed here. How to present/link this
-  on roflfaucet is still to be decided (no link on the site for now).
-  The doc also lists open es7 infra items (MySQL package purge, rebuild decision) with
-  pointers to `~/work/security/` and `~/work/backup-system/restore/`.
+```html
+<!-- include file.html -->
+…generated…
+<!-- end include file.html -->
+```
 
-## Important Rules
+Edit the source file, then run `./build.sh` — do not hand-edit the expanded block, the next build
+overwrites it.
 
-1. **Data Protection**: User data in `/var/roflfaucet-data/` must never be exposed or accidentally committed
-2. **Build Process**: After content changes, run `build.sh` to update included files
-3. **Deployment**: Use `deploy.sh` for proper permission handling during deployment
-4. **Changelog**: Update `/home/andy/work/projects/roflfaucet/site/changelog.html` after significant work
-
-## Changelog Instructions
-
-After completing significant work, run from the repo root:
+**Changelog.** After significant work, from the repo root:
 
 ```bash
 ./add-changelog.sh "Category" "One-line description for non-technical readers."
 ```
 
-Then deploy:
+Significant means new features, user-visible fixes, security or config changes, bot migrations.
+Skip typo fixes, minor refactors and WIP. Categories: `Feature`, `Bug Fix`, `Security`, `UI`,
+`Bot`, `API`, `Deployment`.
+
+**Deploy.** `./deploy.sh` — it sets permissions the plain rsync would not. Do not copy files up by
+hand.
+
+## Bots
+
+| Bot | Does | Source |
+|---|---|---|
+| Anzar rainbot | hourly rain events, collects coins from messages and tips | `anzar_rainbot.py` |
+| ROFLBot | philosophical chat replies with context | `roflbot_http.py` |
+
+Both are Python, standard library only, HTTP polling against `/api/simple-chat.php` — no WebSocket,
+no dependencies. They run on the **Orange Pi 5** from `/home/andy/roflbot/` under PM2:
+
 ```bash
-bash /home/andy/work/projects/roflfaucet/deploy.sh
-```
-
-**What counts as significant**: new features, user-visible bug fixes, security changes, config changes, bot migrations. Skip typo fixes, minor refactors, WIP.
-
-Common categories: `Feature`, `Bug Fix`, `Security`, `UI`, `Bot`, `API`, `Deployment`
-
-## Quick Reference
-
-### Common Commands
-
-```bash
-# Check bots status
 ssh orangepi5 "pm2 status"
-
-# View bot logs
 ssh orangepi5 "pm2 logs anzar"
-ssh orangepi5 "pm2 logs roflbot"
-
-# Restart a bot
-ssh orangepi5 "pm2 restart anzar"
-
-# Build and deploy changes
-./build.sh      # Update included files
-./deploy.sh     # Deploy with correct permissions
+ssh orangepi5 "pm2 restart roflbot"
 ```
 
-### Project Directories
+## Rules
 
-| Path | Purpose |
-|------|---------|
-| `/home/andy/work/projects/roflfaucet/site/` | Web root (HTML, PHP, assets) |
-| `/home/andy/work/projects/roflfaucet/bots/` | Bot source code (archived) |
-| `/home/andy/work/projects/roflfaucet/docs/` | Documentation |
-| `/var/roflfaucet-data/` | Live user data (not in repo) |
-| `/home/andy/roflbot/` | Running bot instances on Orange Pi |
+1. **User data stays in `/var/roflfaucet-data/`.** Never expose it, never commit it, never point a
+   deploy or rsync at it.
+2. **Run `./build.sh` after any content change**, or the includes disagree with their sources.
+3. **Deploy with `./deploy.sh`**, not by hand — permissions matter here.
+4. **Do not accept a `user_id` from a request** in a write API. See Auth.
 
-### Important Files
+## Auth — JWT / session pattern (2026-07)
 
-- `build.sh` - Updates included content across pages
-- `deploy.sh` - Handles deployment with permissions
-- `site/changelog.html` - Public changelog (update after work)
-- `site/api/simple-chat.php` - Chat API endpoint
-- `AGENTS.md` - This file (agent guide)
+Write APIs must not take `user_id` from POST/GET: any client could then act as any user.
 
-## Known Gotchas
+The session-bridge design:
 
-- **Profile `username` field blank on creation**: profile files are named correctly (`{id}-{username}.txt`) but the JSON content may have `"username": ""`. This happens because multiple JS files call `simple-profile.php?action=profile&user_id=...` without passing `username`, so `getUsername()` returns `""` and the new-profile path writes a blank field. This was fixed on directsponsor.net (2026-06-07) by passing `username` in the profile fetch in `site-utils.js` and adding a backfill in `loadProfileData()`. The same pattern exists in roflfaucet's `site-utils.js`, `levels-system.js`, `chat/chat.js`, and `profile.js`. Not currently causing visible issues (functions use `user_id` not `username`), but admin search and any username-based lookup will fail silently for affected users. Fix if admin search is ever added.
+1. `session-bridge.php` validates the JWT once per page load, then sets
+   `$_SESSION['authenticated']` and `$_SESSION['user_id']`.
+2. Write APIs call `session_start()` and trust only `$_SESSION` — no per-request crypto.
+3. The JWT secret is `/etc/jwt-secret` (root:www-data 640) on `es7-roflfaucet` and must match the
+   auth server's `config.local.php`. **Reference the path; never copy the value anywhere.**
 
-## Security: JWT / Session Auth Pattern (2026-07)
+Applied in: `site/session-bridge.php`, `site/api/write_balance.php`, `site/api/save-level.php`,
+`site/api/simple-profile.php` (write actions and admin search; GET reads still take the param).
 
-Write APIs must NOT accept `user_id` from POST/GET params — that allows any client to impersonate any user.
+**Known exception:** `site/api/simple-chat.php` — the bots write without a session. Treat as its own
+concern, not as a pattern to copy.
 
-**Pattern used (session-bridge architecture)**:
-1. `session-bridge.php` validates JWT once on page load → sets `$_SESSION['authenticated']` + `$_SESSION['user_id']`
-2. Write APIs call `session_start()` and check `$_SESSION` only — no per-request crypto
-3. JWT secret read from `/etc/jwt-secret` (root:www-data 640) — value must match auth server
+## Gotchas
 
-**Files fixed**:
-- `site/session-bridge.php` — reads secret from `/etc/jwt-secret` (was hardcoded wrong value)
-- `site/api/write_balance.php` — session check + `$_SESSION['user_id']`
-- `site/api/save-level.php` — session check + `$_SESSION['user_id']`
-- `site/api/simple-profile.php` — POST write actions + admin search use session; GET reads still accept param
+- **Profile `username` blank on creation.** Profile files are named correctly
+  (`{id}-{username}.txt`) but the JSON inside may hold `"username": ""`. Several JS files call
+  `simple-profile.php?action=profile&user_id=…` without passing `username`, so `getUsername()`
+  returns `""` and the new-profile path writes a blank field. Fixed on directsponsor.net
+  (2026-06-07) by passing `username` in the `site-utils.js` profile fetch and backfilling in
+  `loadProfileData()`; the same pattern is still in roflfaucet's `site-utils.js`,
+  `levels-system.js`, `chat/chat.js` and `profile.js`. Nothing visible breaks today (functions key
+  off `user_id`), but admin search and any username lookup fail silently for those users. Fix if
+  admin search is ever added.
 
-**Known exception**: `site/api/simple-chat.php` — bots (Anzar, ROFLBot) write to this API without sessions; treat as a separate concern.
+## Open decisions (2026-11-29)
 
-**Server**: `/etc/jwt-secret` on es7-roflfaucet (value never in docs; matches auth server `config.local.php`)
+- **How to show the charity donations on roflfaucet — undecided since 2026-10-21.** The old on-site
+  system is gone; the replacement is the ClickForCharity Coinos wallet, which donates to projects on
+  directsponsor.net, logged in as user `clickforcharity` with notes containing "clickforcharity".
+  Those payments are already public in that account's HTML file, so no API or webhook is needed
+  here. Nothing links to them from roflfaucet yet; whether to link, where, and in what words is
+  still open. Background in `donations-removal.md`.
 
-## Recent Changes (Bot Migration - April 2026)
+## Archive
 
-**Both bots migrated from Node.js to Python** to eliminate dependency issues and prepare for ChatGPT integration.
+### April 2026 — bots moved from Node.js to Python
 
-- **Anzar Rainbot**: 460-line Python version, handles rain distribution and coin collection
-- **ROFLBot**: 575-line Python version, philosophical chat responses with context awareness
-- **Status**: Both running stably on Orange Pi 5, processing messages normally
-- **Next**: Monitor for 24+ hours then remove Node.js
+Both bots were rewritten to remove dependency pain and prepare for ChatGPT integration: Anzar as a
+460-line Python bot handling rain distribution and coin collection, ROFLBot as 575 lines of
+context-aware philosophical replies. Both have run stably on the Orange Pi 5 since. Next step at the
+time was "monitor 24h, then remove Node.js" — long since done; there is no Node left in the bot path.
 
-See `site/changelog.html` for full change history.
+### 2026-10-21 — on-site donation system removed
+
+Coinos token was dead, so the whole donation surface came out of roflfaucet: donation, fundraiser,
+project, accounts and transparency pages and APIs. Server backup taken before the removal:
+`~/backups/roflfaucet-deploys/pre-donations-removal-2026-10-21.tar.gz`.
+
+- `DONATION_SYSTEM_ARCHITECTURE.md`, `PAYMENT_SYSTEM_INVESTIGATION.md` and `CURRENT_SYSTEM_STATE.md`
+  are kept as the record, each headed "HISTORICAL (2026-10-21)".
+- Open es7 infra items from that work (MySQL package purge, rebuild decision) are infra, not site
+  work — see `../../security/` and `../../backup-system/restore/`.
+
+### 2026-11-29 — this file rewritten
+
+Added the pointer lines and the index. **Corrected a stale fact**: the removal was recorded as
+"repo-side DONE (not yet deployed/committed)" — it is committed (`a4c2b9c`) and live (the old
+donation URLs 404, checked today). The April bot migration moved to Archive; the undecided
+ClickForCharity presentation is now its own dated section rather than a line inside "open work".
+The `username` gotcha, the JWT pattern and the changelog/deploy procedure are unchanged.
+
+*Last updated: 2026-11-29*
