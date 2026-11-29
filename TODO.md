@@ -32,6 +32,52 @@ viewport (the account menu will be the widest thing in the header); the `.guest-
 `main.css` assume the dropdowns live inside a `nav` element. Test signed in and signed out at
 360px and 390px.
 
+---
+
+## 🧹 Repo tidy backlog (2026-11-29)
+
+Roflfaucet grew while being built with AI assistance, so debugging notes, migration records and
+design docs sit beside the code. Work through this after the `~/work` docs pass; nothing here is
+urgent unless marked.
+
+### ✅ Done in the 2026-11-29 sweep
+
+- `site/ANALYTICS-DEBUG-CONTEXT.md` — deleted from the web root. It was publicly downloadable
+  (`https://roflfaucet.com/ANALYTICS-DEBUG-CONTEXT.md`, 7.4 KB) and identical to the copy at the
+  repo root, which stays.
+- `site/GAME-STATS-PROGRESS.md` — moved to `docs/`; also was publicly downloadable.
+- `site/api/reset-user-files.php` — deleted. It took `user_id` straight from the request body with
+  no session check and unlinked `site/userdata/…`, a directory that does not exist (real data is
+  in `/var/roflfaucet-data/`), so it answered 200 and deleted nothing — but it was one directory
+  away from being a remote data wiper and it broke the Auth rule in `AGENTS.md`. No references
+  anywhere, no access-log hits.
+
+### Root `.md` files — proposed triage (23 files, Andy's calls needed)
+
+| File | What it is | Proposal |
+|---|---|---|
+| `README.md` · `AGENTS.md` · `TODO.md` · `donations-removal.md` | live docs, all referenced | keep |
+| `JWT_SECURITY_ANALYSIS.md` | why read-only JWTs are safe — backs the Auth rule | keep, move to `docs/` |
+| `AI_WORKFLOW.md` | the note → TODO process itself | keep, or fold into `README.md` |
+| `POKER_GAME_DESIGN.md` · `BITCOIN_PRICE_GAME_DESIGN.md` · `MANIPULATION_DETECTION_STRATEGY.md` | design docs | `docs/` if the feature ships, else archive |
+| `ai-services-research.md` | chatbot AI provider research | `docs/` or delete |
+| `ANALYTICS-DEBUG-CONTEXT.md` · `CLEANUP_COMPLETED.md` · `BALANCE-MIGRATION-CLEANUP.md` · `COINS_BALANCE_SYSTEM_SECURITY_FIX.md` · `context.md` · `CONTEXT-image-upload-drafts.md` · `CHANGELOG-INSTRUCTIONS.md` | completed-work logs and stale context dumps | archive or delete; `CHANGELOG-INSTRUCTIONS.md` is superseded by `add-changelog.sh` |
+| `BITCOIN_LIGHTNING_PAYMENT_SYSTEM.md` · `CURRENT_SYSTEM_STATE.md` · `DONATION_SYSTEM_ARCHITECTURE.md` · `FINANCIAL_REPORTING_SYSTEM.md` · `PAYMENT_SYSTEM_INVESTIGATION.md` | the removed donation system, already banner-marked HISTORICAL | one archive folder, or delete |
+| `SERVER_COMPROMISE_ANALYSIS.md` | incident analysis | read first, then `security/` or archive — do not delete unseen |
+
+### Other loose ends
+
+- `site/test-visibility.html` is live (200), 132 lines, linked from nothing. Decide keep or remove.
+- `site/scripts/migrate-to-5tier.php` — one-off October 2025 migration; its help text still prints
+  `/api/balance-5tier.php` URLs, removed 2026-11-29. Delete, or move out of the web root.
+- `bots/` carries eight loose `.md` files from the Node → Python migration (`MIGRATION.md`,
+  `PYTHON-MIGRATION-GUIDE.md`, `PYTHON-CONVERSION-CHECKLIST.md`, `CHANGES.md`, `GEMINI-STATUS.md`,
+  `AI-INTEGRATION-NOTES.md`, `QUICK-REFERENCE.md`) plus `bots/manus/`. Fold into `bots/README.md` or
+  archive.
+- `site/api/avatar-upload.php` and `site/api/avatar-upload-secure.php` both live — pick one.
+- pm2 still has a 6.0.13 install on the Orange Pi that `pm2-andy.service` boots with; see the Bots
+  section of `AGENTS.md`.
+
 ## 🎉 RECENT COMPLETION: Project Image System Migration (2025-11-09)
 
 **✅ COMPLETED: Protected Image Storage with Apache Alias**

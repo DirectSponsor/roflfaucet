@@ -93,6 +93,13 @@ ssh orangepi5 "pm2 logs anzar"
 ssh orangepi5 "pm2 restart roflbot"
 ```
 
+**PM2 trap (2026-11-29).** There are two installs: `~/.npm-global/bin/pm2` 7.1.2, which is *not* on
+PATH, and `/usr/bin/pm2` 6.0.13 backed by `/usr/lib/node_modules/pm2`, which is what
+`pm2-andy.service` runs `resurrect` with at boot. `pm2 update` empties the process list and leaves
+both bots dead — recover with `pm2 save` then `pm2 resurrect`; the state lives in
+`/home/andy/.pm2/dump.pm2`. Finishing the upgrade needs root on the Pi:
+`sudo npm i -g pm2@latest --prefix /usr`, then `sudo systemctl restart pm2-andy`.
+
 ## Rules
 
 1. **User data stays in `/var/roflfaucet-data/`.** Never expose it, never commit it, never point a
