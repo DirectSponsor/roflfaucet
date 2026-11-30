@@ -82,8 +82,8 @@ Still open here:
    2025-11-20 while building the refresh-on-tab-focus behaviour; that behaviour now lives in
    `scripts/unified-balance.js` (2 listeners) and `scripts/site-utils.js`, nothing linked the page,
    so it was a leftover. Removed and deployed — 404 live.
-2. `site-04-12-25.zip` (993 KB, tracked) is a December 2025 snapshot of the web root, unused. Left in
-   place — not part of this pass.
+2. ✅ `site-04-12-25.zip` → `archive/roflfaucet-2025-12-04.zip` (2026-11-30). A 993 KB snapshot of the
+   web root taken 2025-12-04 before risky work; `unzip -tq` clean. Still tracked, never deployed.
 3. pm2 still has a 6.0.13 install on the Orange Pi that `pm2-andy.service` boots with; see the Bots
    section of `AGENTS.md`.
 
