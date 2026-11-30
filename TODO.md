@@ -53,7 +53,7 @@ fewer daemon and one fewer package ecosystem to keep current.
 | Env | none beyond the inherited shell env + pm2's own (`PM2_HOME` etc.) — nothing to port |
 | Node | `node` **v20.19.4** in `/usr/bin`, npm alongside |
 | pm2 | `/usr/bin/pm2` **6.0.13** (what `pm2-andy.service` resurrects) vs in-memory **7.1.2** from `~/.npm-global` |
-| Other Node users | **none** — no node processes, and only `pm2-andy.service` mentions node. npm globals: `pm2@7.1.2`, `@google/gemini-cli`, `@google/generative-ai` (installed, not running) |
+| Other Node users | **none** — no node processes, and only `pm2-andy.service` mentions node. npm globals: `pm2@7.1.2` only (Gemini CLI + `@google/generative-ai` removed 2026-11-30) |
 | Docker | nothing running on the Pi |
 
 ### Phase 1 — two systemd units (the whole migration)
@@ -113,9 +113,10 @@ pm2 resurrect              # from ~/.pm2/dump.pm2, then re-enable pm2-andy
 
 1. `dpkg -S /usr/bin/node` to see how Node arrived (probably a NodeSource apt package, so `apt
    remove` is the exit; a tarball install means deleting `/usr/bin/node` and `/usr/lib/node_modules`).
-2. Decide about the npm globals first: `@google/gemini-cli` and `@google/generative-ai` **need Node**.
-   If the Gemini CLI is still wanted on the Pi, Node stays and only pm2 goes — a perfectly good end
-   state, and the main win (one supervisor, not two) is already banked in Phase 1.
+2. ~~Decide about the npm globals~~ **Done 2026-11-30:** the Gemini CLI and `@google/generative-ai`
+   are removed (Andy stopped using it) — 581 packages, ~446 MB freed (`~/.npm-global` 463M → 17M),
+   `~/.gemini` deleted. pm2 is now the only npm global, so after Phase 1 **Node has no purpose on
+   that box** and Phase 2 can run on its own.
 3. Remove pm2: `npm rm -g pm2`, then delete `/usr/lib/node_modules/pm2`, `/usr/bin/pm2`,
    `/etc/systemd/system/pm2-andy.service`, `~/.pm2` and `~/.npm-global/bin/pm2`, then `systemctl
    daemon-reload`.
