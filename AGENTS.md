@@ -102,6 +102,12 @@ both bots dead — recover with `pm2 save` then `pm2 resurrect`; the state lives
 `/home/andy/.pm2/dump.pm2`. Finishing the upgrade needs root on the Pi:
 `sudo npm i -g pm2@latest --prefix /usr`, then `sudo systemctl restart pm2-andy`.
 
+**Planned: pm2 goes away (2026-11-30).** Both bots are plain `python3` scripts with no custom env,
+so systemd can supervise them directly — two unit files, no pm2, no Node dependency. That is the
+preferred fix; the one-command pm2 upgrade above is only a stopgap for the reboot risk. Plan,
+verified commands, acceptance checks and rollback: `TODO.md` → "PLANNED — bots: pm2 → systemd". Do
+not start it without reading that; it needs root and a reboot test.
+
 ## Rules
 
 1. **User data stays in `/var/roflfaucet-data/`.** Never expose it, never commit it, never point a

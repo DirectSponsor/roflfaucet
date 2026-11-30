@@ -34,6 +34,107 @@ viewport (the account menu will be the widest thing in the header); the `.guest-
 
 ---
 
+## 🔜 PLANNED — bots: pm2 → systemd, then possibly no Node at all (2026-11-30)
+
+**Not started. Needs root on the Orange Pi.** Why it is worth doing: `AGENTS.md` (Bots).
+
+**The point.** pm2 is a Node program doing what systemd already does on that box (start at boot,
+restart on crash, logs). It is the only reason Node is on the Pi for the bots, and the only service
+there with a version split. Two unit files remove pm2, the split, and the Node requirement — one
+fewer daemon and one fewer package ecosystem to keep current.
+
+### Verified on the box, 2026-11-30 (read-only)
+
+| Fact | Value |
+|---|---|
+| Bots | `anzar` and `roflbot`, both **online**, 21h uptime, 0 restarts |
+| Command | `python3 /home/andy/roflbot/anzar_rainbot.py` and `…/roflbot_http.py` |
+| Working dir | `/home/andy` (pm2's `pm_cwd`) — **not** `/home/andy/roflbot` |
+| Env | none beyond the inherited shell env + pm2's own (`PM2_HOME` etc.) — nothing to port |
+| Node | `node` **v20.19.4** in `/usr/bin`, npm alongside |
+| pm2 | `/usr/bin/pm2` **6.0.13** (what `pm2-andy.service` resurrects) vs in-memory **7.1.2** from `~/.npm-global` |
+| Other Node users | **none** — no node processes, and only `pm2-andy.service` mentions node. npm globals: `pm2@7.1.2`, `@google/gemini-cli`, `@google/generative-ai` (installed, not running) |
+| Docker | nothing running on the Pi |
+
+### Phase 1 — two systemd units (the whole migration)
+
+`/etc/systemd/system/anzar.service` (same for `roflbot`, with `roflbot_http.py`):
+
+```ini
+[Unit]
+Description=ROFLFaucet Anzar rainbot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=andy
+WorkingDirectory=/home/andy
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /home/andy/roflbot/anzar_rainbot.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+systemctl daemon-reload
+systemctl enable --now anzar roflbot
+systemctl disable --now pm2-andy          # stop pm2 resurrecting at boot
+pm2 delete anzar roflbot                  # as andy; ~/.pm2/dump.pm2 is the rollback
+```
+
+Keep `WorkingDirectory=/home/andy` exactly as pm2 had it: if a bot opens a relative path, changing
+the cwd changes where it writes. One grep for `open(`/`Path(` with a relative argument before
+switching settles it.
+
+### Acceptance (all of these, not just "it started")
+
+1. `systemctl status anzar roflbot` → active (running), and `journalctl -u anzar -n 20` shows real
+   activity, not just the banner — `PYTHONUNBUFFERED=1` is what makes lines appear promptly.
+2. The hourly rain cycle fires at :30 and reaches the site; a chat message gets a reply (3 s polling).
+3. `systemctl restart roflbot` brings it back with no duplicate replies — the one-instance-only
+   property pm2 gave for free.
+4. **Reboot the Pi**: both units return, nothing tries to start pm2.
+5. Leave it a week; `journalctl` shows no restart loop.
+
+### Rollback
+
+```bash
+systemctl disable --now anzar roflbot
+pm2 resurrect              # from ~/.pm2/dump.pm2, then re-enable pm2-andy
+```
+
+### Phase 2 — remove Node and pm2 (only after Phase 1 has been stable)
+
+1. `dpkg -S /usr/bin/node` to see how Node arrived (probably a NodeSource apt package, so `apt
+   remove` is the exit; a tarball install means deleting `/usr/bin/node` and `/usr/lib/node_modules`).
+2. Decide about the npm globals first: `@google/gemini-cli` and `@google/generative-ai` **need Node**.
+   If the Gemini CLI is still wanted on the Pi, Node stays and only pm2 goes — a perfectly good end
+   state, and the main win (one supervisor, not two) is already banked in Phase 1.
+3. Remove pm2: `npm rm -g pm2`, then delete `/usr/lib/node_modules/pm2`, `/usr/bin/pm2`,
+   `/etc/systemd/system/pm2-andy.service`, `~/.pm2` and `~/.npm-global/bin/pm2`, then `systemctl
+   daemon-reload`.
+4. Re-check `ps -eo args | grep -i node` and `ss -ltnp` for a week. Nothing on that box needs Node
+   once the bots are units.
+
+### Gotchas
+
+- **Never run `pm2 update`** while the bots matter: it empties the process list and leaves both dead
+  (recover: `pm2 save`, `pm2 resurrect`). Written up in `AGENTS.md` (Bots).
+- Don't "fix" the version split by upgrading pm2 if this is going ahead — that is a stopgap for the
+  reboot risk, and Phase 1 removes the question entirely.
+- Same trap as any supervisor: a bot that dies instantly plus `Restart=always` is a restart storm.
+  `RestartSec=10` and systemd's start limit stop the spin; check `journalctl` rather than assuming.
+- The repo still carries the old Node bots (`bots/roflbot/*.js`, `roflbot-nodejs-backup.tar.gz`).
+  Nothing loads them — archive them in the same pass so the folder stops suggesting Node is live.
+
+---
+
 ## 🧹 Repo tidy backlog (2026-11-29)
 
 Roflfaucet grew while being built with AI assistance, so debugging notes, migration records and
