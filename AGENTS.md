@@ -146,19 +146,10 @@ concern, not as a pattern to copy.
   off `user_id`), but admin search and any username lookup fail silently for those users. Fix if
   admin search is ever added.
 
-## Open decisions (2026-11-29)
+## Open
 
-- **Mobile nav has no account menu — deferred, not forgotten (2026-11-29).** At ≤700px the CSS
-  hides both `.header-center` and `.header-right`, so phones get only the duplicated `.mobile-nav`
-  list: no login, Profile, Levels, Inbox or Logout. Parked until the `~/work` tidy-up is finished;
-  the design, files and traps are in the top section of `TODO.md`.
-- **How to show the charity donations on roflfaucet — undecided since 2026-10-21.** The old on-site
-  system is gone; the replacement is the ClickForCharity Coinos wallet, which donates to projects on
-  directsponsor.net, logged in as user `clickforcharity` with notes containing "clickforcharity".
-  Those payments are already public in that account's HTML file, so no API or webhook is needed
-  here. Nothing links to them from roflfaucet yet; whether to link, where, and in what words is
-  still open. Background in `donations-removal.md`.
-
+Pending work lives in `TODO.md` — read it before starting, and say what is still open. The
+ClickForCharity donation presentation is the one open decision there.
 ## Archive
 
 ### April 2026 — bots moved from Node.js to Python

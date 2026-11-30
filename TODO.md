@@ -7,6 +7,17 @@
 
 ---
 
+### OPEN DECISION — how to show the charity donations (undecided since 2026-10-21)
+
+- **How to show the charity donations on roflfaucet — undecided since 2026-10-21.** The old on-site
+  system is gone; the replacement is the ClickForCharity Coinos wallet, which donates to projects on
+  directsponsor.net, logged in as user `clickforcharity` with notes containing "clickforcharity".
+  Those payments are already public in that account's HTML file, so no API or webhook is needed
+  here. Nothing links to them from roflfaucet yet; whether to link, where, and in what words is
+  still open. Background in `donations-removal.md`.
+
+---
+
 ## 🔜 DEFERRED — mobile navigation is a separate, hand-kept copy (2026-11-29)
 
 **Do not start this until the whole `~/work` tidy-up is finished** — Andy's call, 2026-11-29.
