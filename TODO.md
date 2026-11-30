@@ -78,8 +78,10 @@ Also done the same day:
 
 Still open here:
 
-1. ❌ **`site/test-visibility.html` is live (200), 132 lines, linked from nothing.** Andy's call:
-   keep (and link/document what it shows) or delete on the next deploy.
+1. ✅ **`site/test-visibility.html` deleted 2026-11-30.** It was a Page Visibility API harness added
+   2025-11-20 while building the refresh-on-tab-focus behaviour; that behaviour now lives in
+   `scripts/unified-balance.js` (2 listeners) and `scripts/site-utils.js`, nothing linked the page,
+   so it was a leftover. Removed and deployed — 404 live.
 2. `site-04-12-25.zip` (993 KB, tracked) is a December 2025 snapshot of the web root, unused. Left in
    place — not part of this pass.
 3. pm2 still has a 6.0.13 install on the Orange Pi that `pm2-andy.service` boots with; see the Bots
