@@ -1,6 +1,7 @@
 # Removing the on-site donation system (Coinos) — scoping doc
 
-Created 2026-10-21. Status: **proposed, not started**. Separate project from the es7
+Created 2026-10-21. Status: **done — removed from the repo and deployed 2026-10-21** (see the
+progress log at the bottom). The remaining server-side cleanup is listed under TODO. Separate project from the es7
 security clean-up (`~/work/security/es7-unknown-remote-agent-2026-10-20.md`), which only
 needs the Coinos key *rotated or deleted* — this doc is about removing the feature.
 
@@ -14,7 +15,7 @@ needs the Coinos key *rotated or deleted* — this doc is about removing the fea
 
 ## What exists today (from repo grep, 2026-10-21 — verify on es7 before removing)
 
-Per `DONATION_SYSTEM_ARCHITECTURE.md` there are two Coinos-backed systems:
+Per `docs/archive/DONATION_SYSTEM_ARCHITECTURE.md` there are two Coinos-backed systems:
 
 | Piece | Path (under `site/`) | Notes |
 |---|---|---|
@@ -29,10 +30,10 @@ Per `DONATION_SYSTEM_ARCHITECTURE.md` there are two Coinos-backed systems:
 | Secrets | `/var/roflfaucet-data/payments/.env` on es7 (`COINOS_API_KEY`, `COINOS_WEBHOOK_SECRET`, `COINOS_WEBHOOK_URL`) + `.env.working-backup`, `.env.example` | |
 | Ledgers | `/var/roflfaucet-data/data/donations/` (?), `/var/roflfaucet-data/projects/` | keep an archive copy before deletion |
 
-Related docs to retire or mark historical when done: `DONATION_SYSTEM_ARCHITECTURE.md`,
-`PAYMENT_SYSTEM_INVESTIGATION.md`, `BITCOIN_LIGHTNING_PAYMENT_SYSTEM.md`,
-`FINANCIAL_REPORTING_SYSTEM.md`, `docs/PROJECT_DONATIONS_SYSTEM.md`,
-`docs/PROJECT_ALLOCATION_SYSTEM.md`.
+All of these are now banner-marked HISTORICAL and live in `docs/archive/`:
+`DONATION_SYSTEM_ARCHITECTURE.md`, `PAYMENT_SYSTEM_INVESTIGATION.md`,
+`BITCOIN_LIGHTNING_PAYMENT_SYSTEM.md`, `FINANCIAL_REPORTING_SYSTEM.md`,
+`PROJECT_DONATIONS_SYSTEM.md`, `PROJECT_ALLOCATION_SYSTEM.md`.
 
 ## Coinos keys — where they live (gotcha)
 
@@ -44,7 +45,7 @@ and read balances but cannot send — so a leaked read-only token is low risk.
 either ClickForCharity-wallet token (`...oOM` full, `...BG8` read-only) → it belongs to
 another account or was re-issued. Checked all accounts: no match. `GET /api/me` with it →
 **401** — the token is dead. No rotation needed; the donation system has been
-non-functional (consistent with `PAYMENT_SYSTEM_INVESTIGATION.md`, Jan 2026). Phase 0
+non-functional (consistent with `docs/archive/PAYMENT_SYSTEM_INVESTIGATION.md`, Jan 2026). Phase 0
 below reduces to "delete the `.env` files when removing the feature".
 
 ## Open questions (andy)
@@ -57,7 +58,8 @@ below reduces to "delete the `.env` files when removing the feature".
    or does it go too?
 4. UI: replace Donate with a link/short page pointing at directsponsor.net, or remove the
    concept from the nav entirely?
-5. Are there donation records worth keeping for reporting (`FINANCIAL_REPORTING_SYSTEM.md`)?
+5. Are there donation records worth keeping for reporting
+   (`docs/archive/FINANCIAL_REPORTING_SYSTEM.md`)?
 
 ## Plan (phases, each shippable on its own)
 
@@ -73,7 +75,7 @@ below reduces to "delete the `.env` files when removing the feature".
    monthly distribution; remove Coinos `.env`. Check Apache logs for a week for 404s on
    the removed paths (bots/old links).
 4. **Docs:** mark the donation docs historical (one line at top), update `AGENTS.md`
-   "Key Systems", update `CURRENT_SYSTEM_STATE.md`.
+   "Key Systems", update `docs/archive/CURRENT_SYSTEM_STATE.md`.
 
 ## Related es7 work tracked elsewhere (infra, not this project)
 

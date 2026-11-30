@@ -42,7 +42,9 @@ payments and a social chat, all in PHP against flat files — no database, no fr
 | `site/api/simple-chat.php` | Chat API — HTTP polling, the one write endpoint the bots use without a session |
 | `site/changelog.html` | Public changelog (update it after significant work) |
 | `bots/` | Bot sources kept in the repo (the running copies are on the Pi) |
-| `docs/` | Project documentation |
+| `docs/` | Documentation for live systems (chat, ads, Open Graph, auth rationale, game designs) |
+| `docs/archive/` | Read-only: the removed donation system, completed-work logs, stale state dumps |
+| `archive/` | Read-only code kept for reference, **not deployed** (`site/` is the web root) |
 | `build.sh` | Expands the `<!-- include … -->` blocks across pages |
 | `deploy.sh` | Deploy with the correct permissions |
 | `add-changelog.sh` | Adds a changelog entry |
@@ -166,8 +168,9 @@ Coinos token was dead, so the whole donation surface came out of roflfaucet: don
 project, accounts and transparency pages and APIs. Server backup taken before the removal:
 `~/backups/roflfaucet-deploys/pre-donations-removal-2026-10-21.tar.gz`.
 
-- `DONATION_SYSTEM_ARCHITECTURE.md`, `PAYMENT_SYSTEM_INVESTIGATION.md` and `CURRENT_SYSTEM_STATE.md`
-  are kept as the record, each headed "HISTORICAL (2026-10-21)".
+- `docs/archive/DONATION_SYSTEM_ARCHITECTURE.md`, `docs/archive/PAYMENT_SYSTEM_INVESTIGATION.md`
+  and `docs/archive/CURRENT_SYSTEM_STATE.md` are kept as the record, each headed "HISTORICAL
+  (2026-10-21)". `docs/archive/` is the whole removed system plus the older work logs.
 - Open es7 infra items from that work (MySQL package purge, rebuild decision) are infra, not site
   work — see `../../security/` and `../../backup-system/restore/`.
 

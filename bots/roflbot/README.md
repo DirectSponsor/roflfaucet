@@ -240,7 +240,7 @@ Anzar is a dedicated automated rainbot that runs alongside ROFLBot:
 - **Schedule**: Automatic rain every hour at :30 minutes
 - **Collection**: 1 coin per user message + tips to boost rainpool
 - **Files**: `anzar-rainbot.js` and `start-anzar-rainbot.js`
-- **Documentation**: See [`ANZAR-RAINBOT.md`](ANZAR-RAINBOT.md) for detailed setup
+- **Documentation**: See [`ANZAR-RAINBOT.md`](../anzar/ANZAR-RAINBOT.md) for detailed setup
 - **Deployment**: Runs on Orange Pi via PM2 as `anzar`
 - Always responds when directly mentioned or asked for help
 
@@ -517,7 +517,7 @@ ssh orangepi5 "pm2 status"                  # Check if auto-started
 
 For 24/7 low-power operation:
 
-1. **Follow the complete [Orange Pi Guide](deploy-orange-pi.md)**
+1. **Follow the complete [Orange Pi Guide](../anzar/deploy-orange-pi.md)**
 2. **Expected Performance**:
    - Memory: ~50-100MB
    - CPU: ~2-5% average  
@@ -709,8 +709,8 @@ ai-chatbot/
 ├── package.json               # Dependencies and scripts
 ├── .env.example               # Environment template
 ├── ecosystem.config.js        # PM2 configuration
-├── deploy-orange-pi.md        # Orange Pi deployment guide
-├── ai-services-research.md    # AI service comparison
+├── deploy-orange-pi.md        # Orange Pi deployment guide (actual copy: ../anzar/)
+├── ai-services-research.md    # AI service comparison (actual copy: ../../docs/)
 ├── logs/                      # Log files
 └── README.md                  # This file
 ```

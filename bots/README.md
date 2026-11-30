@@ -42,7 +42,7 @@ One issue after the migration was that the bots could feel too chatty when the r
 - Increase ROFLBot `userInteractionCooldown`
 - Lower ROFLBot random general chat response chance in `http-roflbot.js`
 
-See `MIGRATION.md` for the detailed technical notes and troubleshooting steps.
+See `archive/MIGRATION.md` for the detailed technical notes and troubleshooting steps.
 
 ## 🏗️ **Bot System Architecture**
 
@@ -98,7 +98,7 @@ cd /home/andy/roflbot
 - The bot will respond with philosophical/witty fallback phrases from the Hitchhiker's Guide
 - Early experimental Gemini integration was attempted but proved unreliable
 - Any future AI relay feature (ChatGPT, Gemini, etc.) should be a deliberate new design, not extending this experiment
-- See `GEMINI-STATUS.md` and `AI-INTEGRATION-NOTES.md` for details
+- See `archive/GEMINI-STATUS.md` and `docs/AI-INTEGRATION-NOTES.md` for details
 
 ---
 

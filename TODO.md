@@ -1,6 +1,6 @@
 # ROFLFAUCET - Master TODO List
 
-*Last updated: 2026-11-29*  
+*Last updated: 2026-11-30*  
 *Auto-managed by AI assistant based on notes from: `aa-new-issues-requests`*
 
 > **2026-10-21:** the project/fundraiser/donation system described below was removed from roflfaucet and now lives on directsponsor.net. See donations-removal.md.
@@ -52,31 +52,38 @@ urgent unless marked.
   away from being a remote data wiper and it broke the Auth rule in `AGENTS.md`. No references
   anywhere, no access-log hits.
 
-### Root `.md` files — proposed triage (23 files, Andy's calls needed)
+### ✅ Root `.md` — triaged 2026-11-30 (23 of 23)
 
-| File | What it is | Proposal |
-|---|---|---|
-| `README.md` · `AGENTS.md` · `TODO.md` · `donations-removal.md` | live docs, all referenced | keep |
-| `JWT_SECURITY_ANALYSIS.md` | why read-only JWTs are safe — backs the Auth rule | keep, move to `docs/` |
-| `AI_WORKFLOW.md` | the note → TODO process itself | keep, or fold into `README.md` |
-| `POKER_GAME_DESIGN.md` · `BITCOIN_PRICE_GAME_DESIGN.md` · `MANIPULATION_DETECTION_STRATEGY.md` | design docs | `docs/` if the feature ships, else archive |
-| `ai-services-research.md` | chatbot AI provider research | `docs/` or delete |
-| `ANALYTICS-DEBUG-CONTEXT.md` · `CLEANUP_COMPLETED.md` · `BALANCE-MIGRATION-CLEANUP.md` · `COINS_BALANCE_SYSTEM_SECURITY_FIX.md` · `context.md` · `CONTEXT-image-upload-drafts.md` · `CHANGELOG-INSTRUCTIONS.md` | completed-work logs and stale context dumps | archive or delete; `CHANGELOG-INSTRUCTIONS.md` is superseded by `add-changelog.sh` |
-| `BITCOIN_LIGHTNING_PAYMENT_SYSTEM.md` · `CURRENT_SYSTEM_STATE.md` · `DONATION_SYSTEM_ARCHITECTURE.md` · `FINANCIAL_REPORTING_SYSTEM.md` · `PAYMENT_SYSTEM_INVESTIGATION.md` | the removed donation system, already banner-marked HISTORICAL | one archive folder, or delete |
-| `SERVER_COMPROMISE_ANALYSIS.md` | incident analysis | read first, then `security/` or archive — do not delete unseen |
+Nothing was deleted; everything moved, so it is all still on disk and in git history. Root now
+holds four files: `README.md`, `AGENTS.md`, `TODO.md`, `donations-removal.md`.
 
-### Other loose ends
+| Moved to | Files |
+|---|---|
+| `docs/` (still-useful reference) | `JWT_SECURITY_ANALYSIS.md` (backs the Auth rule), `SERVER_COMPROMISE_ANALYSIS.md` (the threat behind read-only JWTs), `AI_WORKFLOW.md`, `ai-services-research.md`, `POKER_GAME_DESIGN.md`, `BITCOIN_PRICE_GAME_DESIGN.md`, `MANIPULATION_DETECTION_STRATEGY.md` |
+| `docs/archive/` | **removed donation system** — `DONATION_SYSTEM_ARCHITECTURE.md`, `BITCOIN_LIGHTNING_PAYMENT_SYSTEM.md`, `FINANCIAL_REPORTING_SYSTEM.md`, `PAYMENT_SYSTEM_INVESTIGATION.md`, `CURRENT_SYSTEM_STATE.md`, plus `PROJECT_DONATIONS_SYSTEM.md`, `PROJECT_ALLOCATION_SYSTEM.md` · **completed-work logs** — `CLEANUP_COMPLETED.md`, `COINS_BALANCE_SYSTEM_SECURITY_FIX.md`, `BALANCE-MIGRATION-CLEANUP.md`, `ANALYTICS-DEBUG-CONTEXT.md`, `CHANGELOG-INSTRUCTIONS.md`, `GAME-STATS-PROGRESS.md` · **stale context dumps** — `context.md`, `CONTEXT-image-upload-drafts.md` |
 
-- `site/test-visibility.html` is live (200), 132 lines, linked from nothing. Decide keep or remove.
-- `site/scripts/migrate-to-5tier.php` — one-off October 2025 migration; its help text still prints
-  `/api/balance-5tier.php` URLs, removed 2026-11-29. Delete, or move out of the web root.
-- `bots/` carries eight loose `.md` files from the Node → Python migration (`MIGRATION.md`,
-  `PYTHON-MIGRATION-GUIDE.md`, `PYTHON-CONVERSION-CHECKLIST.md`, `CHANGES.md`, `GEMINI-STATUS.md`,
-  `AI-INTEGRATION-NOTES.md`, `QUICK-REFERENCE.md`) plus `bots/manus/`. Fold into `bots/README.md` or
-  archive.
-- `site/api/avatar-upload.php` and `site/api/avatar-upload-secure.php` both live — pick one.
-- pm2 still has a 6.0.13 install on the Orange Pi that `pm2-andy.service` boots with; see the Bots
-  section of `AGENTS.md`.
+Also done the same day:
+
+- `bots/` — `PYTHON-MIGRATION-GUIDE.md`, `QUICK-REFERENCE.md`, `AI-INTEGRATION-NOTES.md` →
+  `bots/docs/`; `MIGRATION.md`, `PYTHON-CONVERSION-CHECKLIST.md`, `CHANGES.md`, `GEMINI-STATUS.md` →
+  `bots/archive/`.
+- `site/scripts/migrate-to-5tier.php` → `archive/`. **It is still live and publicly reachable**:
+  `/scripts/migrate-to-5tier.php` answers 200 with no auth or CLI guard, and it creates directories
+  and writes into `/var/roflfaucet-data/`. `deploy.sh` uses `rsync --delete`, so the next deploy
+  removes it — **do that first, before any other deploy**.
+- `site/api/avatar-upload-secure.php` → `archive/`. Same 240 lines as `avatar-upload.php` except it
+  writes to `site/userdata/avatars/` instead of `/var/roflfaucet-data/avatars/` (the old,
+  deploy-exposed path). `profile-edit.html` calls `avatar-upload.php`, so the surviving file is the
+  correct one.
+
+Still open here:
+
+1. ❌ **`site/test-visibility.html` is live (200), 132 lines, linked from nothing.** Andy's call:
+   keep (and link/document what it shows) or delete on the next deploy.
+2. `site-04-12-25.zip` (993 KB, tracked) is a December 2025 snapshot of the web root, unused. Left in
+   place — not part of this pass.
+3. pm2 still has a 6.0.13 install on the Orange Pi that `pm2-andy.service` boots with; see the Bots
+   section of `AGENTS.md`.
 
 ## 🎉 RECENT COMPLETION: Project Image System Migration (2025-11-09)
 
