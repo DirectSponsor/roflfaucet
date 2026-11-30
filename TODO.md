@@ -67,14 +67,14 @@ Also done the same day:
 - `bots/` — `PYTHON-MIGRATION-GUIDE.md`, `QUICK-REFERENCE.md`, `AI-INTEGRATION-NOTES.md` →
   `bots/docs/`; `MIGRATION.md`, `PYTHON-CONVERSION-CHECKLIST.md`, `CHANGES.md`, `GEMINI-STATUS.md` →
   `bots/archive/`.
-- `site/scripts/migrate-to-5tier.php` → `archive/`. **It is still live and publicly reachable**:
-  `/scripts/migrate-to-5tier.php` answers 200 with no auth or CLI guard, and it creates directories
-  and writes into `/var/roflfaucet-data/`. `deploy.sh` uses `rsync --delete`, so the next deploy
-  removes it — **do that first, before any other deploy**.
-- `site/api/avatar-upload-secure.php` → `archive/`. Same 240 lines as `avatar-upload.php` except it
-  writes to `site/userdata/avatars/` instead of `/var/roflfaucet-data/avatars/` (the old,
-  deploy-exposed path). `profile-edit.html` calls `avatar-upload.php`, so the surviving file is the
-  correct one.
+- `site/scripts/migrate-to-5tier.php` → `archive/`, and **deployed 2026-11-30** so the live copy is
+  gone. It had been publicly reachable with no guard (200; creates directories and writes into
+  `/var/roflfaucet-data/`). `deploy.sh --auto` took local + remote backups and `rsync --delete`
+  removed it; `/scripts/migrate-to-5tier.php` now answers **404** and the file is absent from es7.
+- `site/api/avatar-upload-secure.php` → `archive/`, removed from es7 in the same deploy (**404**).
+  Same 240 lines as `avatar-upload.php` except it wrote to `site/userdata/avatars/` instead of
+  `/var/roflfaucet-data/avatars/` (the old, deploy-exposed path). `profile-edit.html` calls
+  `avatar-upload.php`, so the surviving file is the correct one.
 
 Still open here:
 
