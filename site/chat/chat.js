@@ -18,6 +18,7 @@ class ChatWidget {
         this.pollInterval = null;
         this.pollDelay = 3000; // 3 seconds polling
         this.isPolling = false;
+        this.pollInFlight = false; // Prevent overlapping poll requests
         this.onlineCount = 0;
         this.isInitialLoad = true; // Track if we're loading initial messages
         this.minMessages = 50; // Always keep at least this many messages (never empty)
@@ -1321,6 +1322,8 @@ class ChatWidget {
     }
 
     async pollMessages() {
+        if (this.pollInFlight) return;
+        this.pollInFlight = true;
         try {
             const currentRoomData = this.rooms[this.currentRoom];
             
@@ -1393,10 +1396,14 @@ class ChatWidget {
                 this.isConnected = false;
                 this.showStatus('Connection lost, retrying...', 'error');
             }
+        } finally {
+            this.pollInFlight = false;
         }
     }
 
     async pollGuestMessages() {
+        if (this.pollInFlight) return;
+        this.pollInFlight = true;
         try {
             const currentRoomData = this.rooms[this.currentRoom];
             // For guests, don't send username/user_id to avoid auth issues
@@ -1460,6 +1467,8 @@ class ChatWidget {
                 this.isConnected = false;
                 this.showStatus('Connection lost, retrying...', 'error');
             }
+        } finally {
+            this.pollInFlight = false;
         }
     }
 
@@ -1476,9 +1485,12 @@ class ChatWidget {
         if (!messagesContainer) return;
 
         // Prevent duplicate messages from being displayed
-        const existingMessage = messagesContainer.querySelector(`[data-message-id="${message.id}"]`);
+        // Flat-file messages have no id, so identify them by timestamp, username and text
+        const messageKey = `${message.timestamp}|${message.username}|${message.message}`;
+        const existingMessage = Array.from(messagesContainer.querySelectorAll('[data-message-id]'))
+            .find((el) => el.dataset.messageId === messageKey);
         if (existingMessage) {
-            console.log(`⚠️ Skipping duplicate message ID: ${message.id}`);
+            console.log(`⚠️ Skipping duplicate message: ${message.timestamp}`);
             return;
         }
 
@@ -1487,8 +1499,7 @@ class ChatWidget {
         messageEl.className = `chat-message ${message.type === 'system' ? 'system-message' : ''}`;
         
         // Store message timestamp for cleanup/duplicate prevention
-        // Use timestamp as ID since flat-file messages don't have database IDs
-        messageEl.dataset.messageId = message.timestamp;
+        messageEl.dataset.messageId = messageKey;
         messageEl.dataset.timestamp = message.timestamp;
         
         const timeStr = this.formatTime(message.timestamp);
